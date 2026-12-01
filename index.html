@@ -20,7 +20,7 @@
     <div class="nav-inner">
       <a class="wordmark" href="#top">Cascaded-S2R</a>
       <nav aria-label="Main navigation">
-        <a href="#videos">Videos</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#experiment-1">Simulation</a><a href="#experiment-2">Robot experiments</a><a href="#ablation">Ablation</a><a href="#citation">Citation</a>
+        <a href="#videos">Videos</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#experiment-1">Simulation</a><a href="#experiment-2">Robot experiments</a><a href="#rigid">Damping constraint</a><a href="#ablation">Ablation</a><a href="#citation">Citation</a>
       </nav>
     </div>
   </header>
@@ -30,14 +30,14 @@
       <p class="authors"><strong>Hwarang Kim</strong><sup>1</sup> &nbsp;·&nbsp; <strong>Sesun You</strong><sup>2</sup></p>
       <p class="affiliations"><sup>1</sup>WIM Inc., Daegu, Republic of Korea &nbsp;&nbsp;·&nbsp;&nbsp; <sup>2</sup>Department of Electronics Engineering, Incheon National University, Republic of Korea</p>
       <p class="venue">Manuscript under review · IEEE Transactions on Industrial Electronics · 2026</p>
-      <p class="paper-links"><span class="paper-link soon" title="The preprint will be linked here once available">Paper</span><a class="paper-link" href="videos/supp_video.mp4?v=20261120" title="Narrated supplementary video, 4 min 36 s">Video</a></p>
+      <p class="paper-links"><span class="paper-link soon" title="The preprint will be linked here once available">Paper forthcoming</span><a class="paper-link" href="videos/supp_video.mp4?v=20261201" title="Narrated supplementary video, 4 min 31 s">Video</a></p>
     </section>
 
     <section class="showcase page-width" id="videos" aria-label="Featured video">
       <div class="showcase-layout">
         <div class="featured-demo">
           <div class="video-shell">
-            <video id="featured-video" controls loop playsinline preload="metadata" src="videos/teaser.mp4?v=20261120" poster="assets/posters/full.jpg?v=20261119" aria-label="Silent overview video"></video>
+            <video id="featured-video" controls loop playsinline preload="metadata" src="videos/teaser.mp4?v=20261201" poster="assets/posters/full.jpg?v=20261119" aria-label="Silent overview video"></video>
           </div>
         </div>
       </div>
@@ -46,16 +46,16 @@
     <section class="abstract-section section-space" id="abstract" aria-labelledby="abstract-title">
       <div class="reading-width">
         <h2 id="abstract-title">Abstract</h2>
-        <p>An observer setting that scores well in simulation can oscillate on the robot. Bayesian optimization in simulation gave an initial setting of the extended state observer (ESO) of an active disturbance rejection controller on a robot manipulator, which ran clean on the robot, but, stepped up toward the values the simulation favors, it brought a sustained wrist oscillation that the rigid simulated plant does not contain. The simulation lacks a constraint on the damping of the wrist mode, and we propose a cascaded sim-to-real procedure of two stages that obtains it and tunes under it. In the first, a two-mass loop model calibrated to the torque spectra of the initial and the oscillating run turns the observation into a constraint on the wrist damping. In the second, constrained Bayesian optimization on a randomized simulated manipulator, loaded and unloaded, tunes the four gains of a fourth-order ESO with pole relocation under this constraint and within the torque clamps, at three levels of the damping bound, and the robot evaluates the result.</p>
-        <p>Every selected setting ran with its wrist-mode peak in the order the calibrated model predicts and lowered the encoder-derived tracking cost of Cartesian lines below the production controller, the initial setting and the binomial observer. The spread among the three bounds is comparable to the repeat scatter, so the data do not rank the bounds.</p>
+        <p>We propose a two-stage cascaded sim-to-real procedure to tune extended state observers for active disturbance rejection control of robot manipulators. A rigid-joint simulator can favor observer settings that excite unmodeled flexible-joint dynamics on hardware. In the first stage, Bayesian optimization in simulation provides an initial setting, which is evaluated on the robot. Its common relocation parameter is increased until a wrist oscillation appears. Torque spectra from the initial and oscillating settings calibrate a two-mass loop model, whose predicted wrist-mode damping defines a constraint for further tuning. In the second stage, constrained Bayesian optimization tunes four relocation parameters of a fourth-order observer on a randomized simulated manipulator, with and without a payload. The search evaluates three damping bounds and limits torque demand. The selected settings are then tested on Cartesian lines.</p>
+        <p>All three ran without sustained oscillation, their measured wrist-mode peaks followed the predicted order, and their encoder-derived tracking costs were lower than those of the production controller, initial setting, and binomial observer. A comparison using the same initial data and evaluation budget replaced the damping bound with a rigid-loop gain-margin condition. The resulting setting had 4&nbsp;% lower simulated cost but 5–16&nbsp;% higher robot cost across the six tested path-payload conditions.</p>
       </div>
     </section>
 
     <section class="page-width section-space" id="method" aria-labelledby="method-title">
       <h2 id="method-title">Method</h2>
       <figure class="method-figure">
-        <img src="assets/fig1_pipeline.png?v=20261123" alt="The cascaded procedure in two stages. Stage 1: Bayesian optimization in the simulator gives the initial common value, the robot steps it up to the onset of wrist oscillation and a two-mass loop model is fitted to the two runs. Stage 2: constrained Bayesian optimization in the simulator at three levels of the damping bound, and the optimum of each level runs on the robot against the production ADRC, the binomial observer and the initial value.">
-        <figcaption>Two stages, each a simulation followed by robot runs. Stage 1 finds the wrist-damping constraint, Stage 2 tunes under it.</figcaption>
+        <img src="assets/fig1_pipeline.png?v=20261201" alt="The cascaded procedure in two stages. Stage 1: Bayesian optimization in the simulator gives the initial common value, the robot steps it up to the onset of wrist oscillation and a two-mass loop model is fitted to the two runs. Stage 2: constrained Bayesian optimization in the simulator at three levels of the damping bound, and the optimum of each level runs on the robot against the production ADRC, the binomial observer and the initial value.">
+        <figcaption>Two stages, each a simulation followed by robot runs. Stage 1 finds the wrist-damping constraint, Stage 2 tunes under it. All stages share the control structure; Stage 1-1 uses softer controller gains, the later stages the production gains.</figcaption>
       </figure>
       <p class="method-overview">Bayesian optimization in simulation gives an initial common value for the observer, which runs cleanly on the robot. Stepped up toward the values the simulation favors, it brings a sustained wrist oscillation, because the rigid simulated plant has no wrist mode and the simulation lacks a constraint on its damping. Stage 1 obtains this constraint with a two-mass loop model, fitted to the torque spectra of the initial and the oscillating run, which predicts the wrist damping of any setting. In Stage 2, constrained Bayesian optimization on a randomized simulated manipulator, with and without the payload, tunes the four parameters among the settings whose predicted damping is at least a bound, at three levels of the bound, and the optimum of each level returns to the robot against the production ADRC, the binomial observer and the initial value, its measured wrist-mode peak checked against the prediction.</p>
       <details class="data symbols">
@@ -80,7 +80,7 @@
       <p class="section-description">Constrained Bayesian optimization on a randomized simulated manipulator, with and without the payload, at three levels of the wrist-damping bound.</p>
       <div class="media-group" id="motions">
         <div class="media-group-header"><h3 class="media-group-title">The eleven validation motions</h3></div>
-        <p class="section-description" style="margin-top:0">Eleven validation motions, the production ADRC on the left of each cell and a damping-bound optimum of an earlier search on the right.</p>
+        <p class="section-description" style="margin-top:0">Eleven validation motions, the production ADRC on the left of each cell and a damping-bound optimum of an earlier search, ρ<sub>i</sub> = (108, 90, 91, 81), on the right.</p>
         <div class="media-grid single">
           <div class="media-card loop-card"><video class="loop" muted loop playsinline preload="none" poster="videos/motions_grid.jpg?v=20261119" data-src="videos/motions_grid.mp4?v=20261119" style="aspect-ratio:16/9" aria-label="Eleven validation motions in simulation, production ADRC and a damping-bound optimum side by side"></video></div>
         </div>
@@ -137,7 +137,7 @@
 
     <section class="page-width section-space experiment-section" id="experiment-2" aria-labelledby="experiment-2-title">
       <h2 id="experiment-2-title">Robot experiments</h2>
-      <p class="section-description">Three 0.30 m lines along x, y and z, with and without a 4.5 kg payload, production gains, 72 runs.</p>
+      <p class="section-description">Three 0.30 m lines along x, y and z, with and without a 4.5 kg payload, production gains, 72 runs (six settings, two runs per line and load).</p>
       <div class="media-group">
         <div class="media-group-header"><h3 class="media-group-title">Results against the production ADRC</h3></div>
         <div class="choice-table">
@@ -156,7 +156,7 @@
             </tbody>
           </table>
         </div>
-        <p class="table-note">Relative to the production ADRC, means over the three lines. ζ is the predicted wrist damping, the peak the height of the wrist mode in the joint-5 torque spectrum, J̄ the cost over the six lines. ρ = 104 oscillated at 30 Hz and is not scored.</p>
+        <p class="table-note">Relative to the production ADRC, means over the three lines. ζ is the predicted wrist damping, the peak the height of the wrist mode in the joint-5 torque spectrum (z line, these 72 runs), J̄ the cost over the six lines. ρ = 104 oscillated at 30 Hz and is not scored.</p>
       </div>
       <div class="media-group" id="loops">
         <div class="media-group-header">
@@ -195,8 +195,18 @@
       </details>
       <details class="data" id="twomass">
         <summary>Fitted two-mass model</summary>
-        <p class="table-note">The two-mass loop model fitted to the ρ = 59 and ρ = 104 runs on the z line is in <a href="assets/twomass_fit.json">twomass_fit.json</a>. Of its six fits the paper uses the first, the one of least cost, with an actuation delay of 3 samples and a measurement delay of 4 samples at 1 kHz. Its theta holds μ, the motor-side fraction of the total inertia, f<sub>r</sub>, the free resonance in Hz, ζ<sub>r</sub>, the damping ratio of the two inertias, and r, the inverse of the total inertia relative to 1/b<sub>0</sub>, so r = 0.7956 means 1.257 times the nominal inertia, the 26 % of the paper. The entry pred_f_zeta lists the mode frequency and damping of settings by their internal names, adrc the production ADRC, e2 the binomial observer, p6 ρ = 59, p10 ρ = 104, and p7, l1, l2 and q1 settings of earlier revisions. The ζ column of the results table is the damping the model predicts for the current settings. The fitted damping orders the measured wrist-mode peak of the seven straight-line settings of Fig. 6 of the paper, rank correlation −0.98. Fit objective: Σ[((f − f<sub>meas</sub>)/0.5 Hz)² + ((ζ − ζ<sub>target</sub>)/0.01)²] over the two runs (ρ = 59: 26.4 Hz, approximate spectral damping target 0.20 from the 10.5 Hz half-power width of the spectrum without background subtraction; ρ = 104: 30.0 Hz, ζ = 0) + ((J<sub>tot</sub>b<sub>0</sub> − 1)/0.3)² + 4·10<sup>4</sup>·max(0, 0.15 − ζ<sub>prod</sub>)², where ζ<sub>prod</sub> is the damping of the production observer (0.62 at the fit, so the last term is inactive).</p>
+        <p class="table-note">The two-mass loop model fitted to the ρ = 59 and ρ = 104 runs on the z line is in <a href="assets/twomass_fit.json">twomass_fit.json</a>. Of its six fits the paper uses the first, the one of least cost, with an actuation delay of 3 samples and a measurement delay of 4 samples at 1 kHz. Its theta holds μ, the motor-side fraction of the total inertia, f<sub>r</sub>, the free resonance in Hz, ζ<sub>r</sub>, the damping ratio of the two inertias, and r, the inverse of the total inertia relative to 1/b<sub>0</sub>, so r = 0.7956 means 1.257 times the nominal inertia, the 26 % of the paper. The entry pred_f_zeta lists the mode frequency and damping of settings by their internal names, adrc the production ADRC, e2 the binomial observer, p6 ρ = 59, p10 ρ = 104, and p7, l1, l2 and q1 settings of earlier revisions. The ζ column of the results table is the damping the model predicts for the current settings. The fitted damping orders the measured wrist-mode peak of the seven straight-line settings of Fig. 6 of the paper: rank correlation −0.96 over the points not used in the fit, as in the paper, and −0.98 over all points. Fit objective: Σ[((f − f<sub>meas</sub>)/0.5 Hz)² + ((ζ − ζ<sub>target</sub>)/0.01)²] over the two runs (ρ = 59: 26.4 Hz, approximate spectral damping target 0.20 from the 10.5 Hz half-power width of the spectrum without background subtraction; ρ = 104: 30.0 Hz, ζ = 0) + ((J<sub>tot</sub>b<sub>0</sub> − 1)/0.3)² + 4·10<sup>4</sup>·max(0, 0.15 − ζ<sub>prod</sub>)², where ζ<sub>prod</sub> is the damping of the production observer (0.62 at the fit, so the last term is inactive).</p>
       </details>
+    </section>
+
+    <section class="page-width section-space experiment-section" id="rigid" aria-labelledby="rigid-title">
+      <h2 id="rigid-title">Damping-constrained versus rigid-margin-only tuning</h2>
+      <p class="section-description">The search at the damping bound 0.05 repeated with a rigid-loop gain margin of the wrist in place of the damping bound.</p>
+      <figure class="method-figure">
+        <img src="assets/fig10_rigid_margin.png?v=20261201" alt="Cost of the rigid-margin-only setting relative to the damping-constrained setting: 4 percent lower in simulation, 5 to 16 percent higher on the robot on every line and load.">
+        <figcaption>Fig. 10 of the paper. Cost relative to the optimum of the damping bound 0.05, lower is better. The simulated value is the search cost over the search configurations; each robot value is one run, normalized by the run of the bound optimum on the same line and load.</figcaption>
+      </figure>
+      <p class="method-overview">The two searches shared the 55 starting settings and their evaluations, the budget of 60 additional evaluations, the cost, the plant configurations, the other constraints, the optimizer settings and seed, and the space-filling candidate pool; only the bisected boundary candidates differ, as they lie on the wrist condition of each search. The rigid-margin-only search selected ρ<sub>i</sub> = (79, 120, 105, 88), 4&nbsp;% below the bound optimum in simulation. On the robot it scored 5–16&nbsp;% above it on every line and load, mainly through the along-track and reversal errors. Both settings ran without sustained oscillation; on the z line its wrist-mode peak was 16 and 14&nbsp;dB with and without the payload, against 9&nbsp;dB for the bound optimum on the same line. Each setting ran once per line and load, three cycles per run, so this comparison does not quantify run-to-run scatter. These runs are separate from the 72 runs of the results above.</p>
     </section>
 
     <section class="page-width section-space experiment-section" id="ablation" aria-labelledby="ablation-title">
@@ -213,7 +223,7 @@
         </div>
       </div>
       <details class="data" id="table3">
-        <summary>Table IV, every line and load</summary>
+        <summary>Table III, every line and load</summary>
         <div class="choice-table">
           <table class="metrics-table">
             <thead>
@@ -227,7 +237,7 @@
             </tbody>
           </table>
         </div>
-        <p class="table-note">Means over the two runs of each line, from Table IV of the paper, and the cost under each weighting (one path weight raised to 0.5, the other two 0.1, w<sub>u</sub> = 0.3). The along-track weighting selected the line optimum. Values run (91.62, 92.25, 91.55, 80.20) and (120.00, 113.06, 100.81, 85.97), slowest observer pole 20.0 and 21.1 rad/s.</p>
+        <p class="table-note">Means over the two runs of each line, from Table III of the paper, and the cost under each weighting (one path weight raised to 0.5, the other two 0.1, w<sub>u</sub> = 0.3). The along-track weighting selected the line optimum. Values run (91.62, 92.25, 91.55, 80.20) and (120.00, 113.06, 100.81, 85.97), slowest observer pole 20.0 and 21.1 rad/s.</p>
       </details>
     </section>
 
